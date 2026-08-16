@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Audi A4 B5 VDO D07 G266 oil level sensor disable guide using a 93C86 EEPROM modification.">
+<meta name="description" content="Audi A4 B5 1999 1.9 TDI AFN 81 kW VDO D07 8D0 920 900 G266 oil level sensor OIL SENSOR warning fix using a 93C86 EEPROM modification at address 0x0026: 3A to 0A.">
+<meta name="keywords" content="Audi A4 B5, Audi A4 B5 G266, G266 oil level sensor, OIL SENSOR, Audi 8D0 920 900, VDO D07, VDO 07, 93C86 EEPROM, 0x0026, 3A to 0A, AFN 1.9 TDI, 1999 Audi A4, partial FIS, oil level sensor delete">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Audi A4 B5 community documentation">
+<link rel="canonical" href="https://heimar422-arch.github.io/audi-b5-g266/">
 <title>Audi A4 B5 G266 EEPROM Guide</title>
 <style>
 :root { --bg:#f5f6f8; --card:#fff; --text:#18202a; --muted:#5f6b78; --accent:#1d5fd1; --code:#111827; --border:#dfe4ea; }
@@ -107,10 +111,49 @@ Bit 4: 1 → 0</pre>
 </section>
 
 <section>
+<h2>Search terms and compatibility</h2>
+<div class="card">
+<p>This reference is intended to help owners searching for the following related terms:</p>
+<ul>
+<li>Audi A4 B5 G266 oil level sensor</li>
+<li>Audi A4 B5 OIL SENSOR warning</li>
+<li>1999 Audi A4 1.9 TDI AFN oil sensor delete</li>
+<li>VDO D07 8D0 920 900 G266</li>
+<li>93C86 EEPROM 0x0026 3A to 0A</li>
+<li>Audi B5 partial FIS oil level sensor</li>
+<li>G266 oil level sensor missing because replacement oil pan has no sensor opening</li>
+</ul>
+<p><strong>Short answer:</strong> On the tested VDO D07 8D0 920 900 cluster, changing EEPROM address <code>0x0026</code> from <code>3A</code> to <code>0A</code> disables the G266-related warning. The change was tested for several hundred kilometres.</p>
+</div>
+</section>
+
+<section>
+<h2>Technical identification</h2>
+<div class="card">
+<p>The documented vehicle is a 1999 Audi A4 B5 with the AFN 1.9 TDI engine (81 kW), a VDO D07 instrument cluster, partial FIS display, and blue and green 32-pin connectors.</p>
+<p>The documented EEPROM is a 93C86. The tested modification is specifically <code>0x0026: 3A → 0A</code>. Do not assume the same byte applies to unrelated instrument clusters.</p>
+</div>
+</section>
+
+<section>
 <h2>Why not simply use an NE555?</h2>
 <div class="card">
 <p>The G266 is not simply a conventional switch or resistor. Its signal uses electronic pulse/PWM-style communication, so a generic fixed-frequency NE555 generator is not necessarily a valid substitute.</p>
 <p>For a vehicle where G266 monitoring is intentionally not required because the replacement oil pan has no sensor opening, disabling the function in the instrument cluster can be simpler than building a signal emulator.</p>
+</div>
+</section>
+
+<section>
+<h2>FAQ</h2>
+<div class="card">
+<h3>What does “OIL SENSOR” mean on this Audi A4 B5?</h3>
+<p>In the documented case, the VDO D07 cluster displayed <strong>OIL SENSOR</strong> because the G266 oil level / oil temperature sensor was not installed or its signal was unavailable.</p>
+<h3>Which EEPROM address was changed?</h3>
+<p>EEPROM address <code>0x0026</code> was changed from <code>3A</code> to <code>0A</code>.</p>
+<h3>Which bits were changed?</h3>
+<p>The byte change clears bit 5 and bit 4: <code>3A = 0011 1010</code> and <code>0A = 0000 1010</code>.</p>
+<h3>Was the modification tested?</h3>
+<p>Yes. The documented vehicle was driven for several hundred kilometres after the change without the G266 / OIL SENSOR warning returning.</p>
 </div>
 </section>
 
