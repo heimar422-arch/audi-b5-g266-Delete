@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Audi A4 B5 VDO D07 G266 oil level sensor disable guide using a 93C86 EEPROM modification.">
+<title>Audi A4 B5 G266 EEPROM Guide</title>
+<style>
+:root { --bg:#f5f6f8; --card:#fff; --text:#18202a; --muted:#5f6b78; --accent:#1d5fd1; --code:#111827; --border:#dfe4ea; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+header{background:#111827;color:white;padding:56px 20px}
+.wrap{max-width:900px;margin:auto;padding:0 20px}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.1;margin:0 0 14px}
+h2{margin-top:42px;font-size:27px}
+.lead{font-size:19px;color:#d7dde5;max-width:720px}
+.badge{display:inline-block;background:#263244;border:1px solid #3b485a;border-radius:999px;padding:6px 12px;margin:5px 5px 0 0;font-size:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 14px rgba(0,0,0,.04)}
+.warning{border-left:5px solid #d97706}
+.success{border-left:5px solid #16803a}
+code,pre{font-family:Consolas,Monaco,monospace}
+pre{background:var(--code);color:#e5e7eb;padding:20px;border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border)}
+th{background:#f0f2f5}
+a{color:var(--accent)}
+footer{color:var(--muted);padding:40px 20px;text-align:center}
+.small{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Audi A4 B5 G266 EEPROM Guide</h1>
+<p class="lead">Disabling the G266 oil level / oil temperature sensor function in a VDO D07 instrument cluster using a 93C86 EEPROM modification.</p>
+<span class="badge">Audi A4 B5</span>
+<span class="badge">1999</span>
+<span class="badge">1.9 TDI AFN 81 kW</span>
+<span class="badge">VDO D07</span>
+<span class="badge">8D0 920 900</span>
+</div>
+</header>
+
+<main class="wrap">
+<section>
+<h2>The problem</h2>
+<div class="card">
+<p>The vehicle uses a VDO D07 instrument cluster with a partial FIS display. When the G266 oil level / oil temperature sensor is missing or its signal is unavailable, the FIS can display:</p>
+<pre>OIL SENSOR</pre>
+<p>This guide documents a tested EEPROM configuration change that disables the G266 function in the instrument cluster.</p>
+</div>
+</section>
+
+<section>
+<h2>Vehicle and cluster</h2>
+<div class="card">
+<table>
+<tr><th>Vehicle</th><td>Audi A4 B5</td></tr>
+<tr><th>Year</th><td>1999</td></tr>
+<tr><th>Engine</th><td>1.9 TDI AFN, 81 kW</td></tr>
+<tr><th>Instrument cluster</th><td>VDO D07</td></tr>
+<tr><th>Cluster part number</th><td>8D0 920 900</td></tr>
+<tr><th>EEPROM</th><td>93C86</td></tr>
+<tr><th>Display</th><td>Partial FIS</td></tr>
+<tr><th>Rear connectors</th><td>Blue T32 + Green T32</td></tr>
+</table>
+</div>
+</section>
+
+<section>
+<h2>EEPROM modification</h2>
+<div class="card success">
+<p>At EEPROM address <strong>0x0026</strong>, change the byte:</p>
+<pre>Original:  3A
+Modified:  0A</pre>
+<p>In binary:</p>
+<pre>3A = 0011 1010
+0A = 0000 1010
+
+Bit 5: 1 → 0
+Bit 4: 1 → 0</pre>
+<p>For the tested cluster, both bit 5 and bit 4 are changed from 1 to 0.</p>
+</div>
+</section>
+
+<section>
+<h2>Observed result</h2>
+<div class="card success">
+<p>Before the modification, the FIS displayed <strong>OIL SENSOR</strong> because the G266 sensor was not installed / its signal was unavailable.</p>
+<p>After changing <code>0x0026</code> from <code>3A</code> to <code>0A</code>, the G266 warning did not return during several hundred kilometres of real-world driving.</p>
+<p>This makes the modification a practical solution for a vehicle using a replacement oil pan without a G266 sensor mounting location.</p>
+</div>
+</section>
+
+<section>
+<h2>Important notes</h2>
+<div class="card warning">
+<ul>
+<li>Make a complete backup of the original 93C86 EEPROM before modifying anything.</li>
+<li>Verify the EEPROM orientation, read/write procedure and data format before writing the chip.</li>
+<li>The result documented here is for the specific VDO D07 <strong>8D0 920 900</strong> cluster described above.</li>
+<li>Do not assume the same address/value applies to every Audi instrument cluster.</li>
+<li>The individual function of bit 4 versus bit 5 has not been isolated; the tested change is the combined <strong>3A → 0A</strong> modification.</li>
+<li>This modification disables the instrument cluster's G266 oil-level monitoring. It does not replace regular manual engine-oil level checks.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Why not simply use an NE555?</h2>
+<div class="card">
+<p>The G266 is not simply a conventional switch or resistor. Its signal uses electronic pulse/PWM-style communication, so a generic fixed-frequency NE555 generator is not necessarily a valid substitute.</p>
+<p>For a vehicle where G266 monitoring is intentionally not required because the replacement oil pan has no sensor opening, disabling the function in the instrument cluster can be simpler than building a signal emulator.</p>
+</div>
+</section>
+
+<section>
+<h2>Source and further research</h2>
+<div class="card">
+<p>The original discovery was based on a Russian-language DRIVE2 write-up concerning VDO D07 / G266 EEPROM modification.</p>
+<p><a href="https://www.drive2.ru/l/528215557539889189/" target="_blank" rel="noopener">Original DRIVE2 reference</a></p>
+<p class="small">This page documents a practical user-tested result. It is not an official Audi repair procedure.</p>
+</div>
+</section>
+
+<section>
+<h2>Quick reference</h2>
+<div class="card">
+<pre>Cluster:  VDO D07
+Part:     8D0 920 900
+EEPROM:   93C86
+Address:  0x0026
+
+3A  →  0A
+
+Bit 5: 1 → 0
+Bit 4: 1 → 0
+
+Result:
+G266 / OIL SENSOR warning disabled
+(test: several hundred km)</pre>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">Audi A4 B5 G266 Technical Reference · Community documentation</div>
+</footer>
+</body>
+</html>
