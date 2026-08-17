@@ -14,4 +14,3 @@ Audi A4 B5, 1999, 1.9 TDI AFN 81 kW, VDO D07, 8D0 920 900, 93C86 EEPROM, G266, O
 
 The documented vehicle was driven several hundred kilometres after the modification without the G266/OIL SENSOR warning returning.
 
-Open `index.html` locally or publish the repository with GitHub Pages.
